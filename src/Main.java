@@ -1,11 +1,12 @@
+import BorrowingBooks.BorrowBooks;
 import DbFactoryClass.DBConnectionFactory;
 import MemberRegistration.memberRegistration;
-
+import ReturningBooks.ReturnBooks;
+import SearchBook.SearchBooks;
+import Reports.Reports;
 import java.sql.*;
 import java.util.Scanner;
-
 import static MemberRegistration.memberRegistration.deleteMember;
-
 public class Main {
     private static Connection con;
     public static void main(String[] args) {
@@ -13,15 +14,24 @@ public class Main {
             con = DBConnectionFactory.getConnection();
             Scanner scanner = new Scanner(System.in);
             memberRegistration member=new memberRegistration(con);
+            BorrowBooks borrowBooks = new BorrowBooks(con);
+            ReturnBooks returnBooks = new ReturnBooks(con);
+            SearchBooks searchBooks = new SearchBooks(con);
+           Reports reports = new Reports(con);
+
             while (true) {
                 System.out.println("\n Library Management System");
                 System.out.println("1. Add Book");
                 System.out.println("2. MemberRegistration");
                 System.out.println("3. updateMember");
-                System.out.println("4. View All Books");
-                System.out.println("5. Delete Book");
-                System.out.println("6. Delete Member");
-                System.out.println("7. Exit");
+                System.out.println("4. Borrow Books");
+                System.out.println("5. View All Books");
+                System.out.println("6. Delete Book");
+                System.out.println("7. Delete Member");
+                System.out.println("8. Return Books");
+                System.out.println("9. Search Books");
+                System.out.println("10. View Reports");
+                System.out.println("11  . Exit");
                 System.out.print("Enter your choice: ");
                 int choice = Integer.parseInt(scanner.nextLine());
                 switch (choice) {
@@ -34,15 +44,49 @@ public class Main {
                     case 3:
                         memberRegistration.updateMember(scanner);
                     case 4:
+                        System.out.print("Enter Member ID: ");
+                        String memberId = scanner.nextLine();
+                        BorrowBooks.borrowBook(memberId, scanner);
+                        break;
+
+                    case 5:
                         viewBooks();
                         break;
-                    case 5:
+                    case 6:
                         delete(scanner);
                         break;
-                    case 6:
+                    case 7:
                         deleteMember(scanner);
                         break;
-                    case 7:
+                    case 8:
+                        System.out.print("Enter Member ID: ");
+                        String returnMemberId = scanner.nextLine();
+                        ReturnBooks.returnBook(returnMemberId, scanner);
+                        break;
+                    case 9:
+
+                        SearchBooks.searchBook(scanner);
+                        break;
+
+                    case 10:
+                        System.out.println("\nReport Options:");
+                        System.out.println("1. Borrowed Books");
+                        System.out.println("2. Registered Members");
+                        System.out.print("Enter choice: ");
+                        int reportChoice = Integer.parseInt(scanner.nextLine());
+                        switch (reportChoice) {
+                            case 1:
+                                Reports.borrowedBooksReport();
+                                break;
+                            case 2:
+                                Reports.membersReport();
+                                break;
+                            default:
+                                System.out.println("Invalid report choice.");
+                        }
+                        break;
+
+                    case 11:
                         System.out.println("Exiting system...");
                         con.close();
                         return;
