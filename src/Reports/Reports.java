@@ -24,6 +24,7 @@ public class Reports {
                         rs.getInt("bookId"),
                         rs.getString("memberId"),
                         rs.getDate("issued_date"));
+
             }
         } catch (SQLException e) {
             System.out.println("Error fetching borrowed books: " + e.getMessage());

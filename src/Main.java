@@ -64,10 +64,8 @@ public class Main {
                         ReturnBooks.returnBook(returnMemberId, scanner);
                         break;
                     case 9:
-
                         SearchBooks.searchBook(scanner);
                         break;
-
                     case 10:
                         System.out.println("\nReport Options:");
                         System.out.println("1. Borrowed Books");

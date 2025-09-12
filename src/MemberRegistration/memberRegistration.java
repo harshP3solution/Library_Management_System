@@ -11,6 +11,7 @@ public class memberRegistration {
         }
         public static void registerMember(Scanner scanner) {
             try {
+
                 System.out.print("Enter Member ID: ");
                 String memberId = scanner.nextLine().toUpperCase();
                 System.out.print("Enter Name: ");

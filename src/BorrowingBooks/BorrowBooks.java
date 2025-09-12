@@ -3,8 +3,6 @@ package BorrowingBooks;
 import java.sql.*;
 import java.util.Scanner;
 
-import static java.util.Calendar.DATE;
-
 public class BorrowBooks {
     private static Connection con;
 
@@ -12,10 +10,8 @@ public class BorrowBooks {
         BorrowBooks.con = connection;
     }
 
-
     public static void borrowBook(String memberId, Scanner scanner) {
         try {
-
             System.out.println("Confirm your Member ID: ");
             String inputMemberId = scanner.nextLine();
 
@@ -36,20 +32,46 @@ public class BorrowBooks {
             System.out.print("Enter Returned Date (YYYY-MM-DD): ");
             String returnedDate = scanner.nextLine();
 
-            String sql = "INSERT INTO borrowed_books (memberId, bookId, title, issued_date, returned_date) " +
-                    "VALUES (?, ?, ?, ?, ?)";
-            PreparedStatement ps = con.prepareStatement(sql);
-            ps.setString(1, inputMemberId);
-            ps.setInt(2, bookId);
-            ps.setString(3, title);
-            ps.setDate(4, Date.valueOf(issuedDate));
-            ps.setDate(5, Date.valueOf(returnedDate));
+            // Check book availability
+            String checkBookSql = "SELECT quantity FROM books WHERE id = ?";
+            PreparedStatement checkBookStmt = con.prepareStatement(checkBookSql);
+            checkBookStmt.setInt(1, bookId);
+            ResultSet bookRs = checkBookStmt.executeQuery();
 
-            int rows = ps.executeUpdate();
-            if (rows > 0) {
-                System.out.println("Book successfully borrowed and recorded.");
+            if (bookRs.next()) {
+                int quantity = bookRs.getInt("quantity");
+                System.out.println("Available copies: " + quantity);
+
+                if (quantity <= 0) {
+                    System.out.println("Book is not available for borrowing.");
+                    return;
+                }
+
+                // Insert into borrowed_books
+                String sql = "INSERT INTO borrowed_books (memberId, bookId, title, issued_date, returned_date) " +
+                        "VALUES (?, ?, ?, ?, ?)";
+                PreparedStatement ps = con.prepareStatement(sql);
+                ps.setString(1, inputMemberId);
+                ps.setInt(2, bookId);
+                ps.setString(3, title);
+                ps.setDate(4, Date.valueOf(issuedDate));
+                ps.setDate(5, Date.valueOf(returnedDate));
+
+                int rows = ps.executeUpdate();
+                if (rows > 0) {
+                    // Update books quantity
+                    String updateQtySql = "UPDATE books SET quantity = quantity - 1 WHERE id = ?";
+                    PreparedStatement updateQtyStmt = con.prepareStatement(updateQtySql);
+                    updateQtyStmt.setInt(1, bookId);
+                    updateQtyStmt.executeUpdate();
+
+                    System.out.println("Book successfully borrowed and quantity updated.");
+                } else {
+                    System.out.println("Failed to borrow the book.");
+                }
+
             } else {
-                System.out.println(" Failed to borrow the book.");
+                System.out.println("Book ID not found.");
             }
 
         } catch (SQLException e) {
